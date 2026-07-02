@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حساب مستحقات المعلمات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sage:#5c7a5e;
+    --sage-dark:#3f5a41;
+    --sage-light:#e8f0e6;
+    --peach:#e8935f;
+    --peach-light:#fbe6d6;
+    --cream:#fbf9f4;
+    --ink:#2c332c;
+    --line:#dbe3d8;
+    --white:#ffffff;
+    --danger:#c1554a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    font-family:'Tajawal', 'Cairo', sans-serif;
+    color:var(--ink);
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{
+    width:46px;height:46px;border-radius:14px;
+    background:linear-gradient(135deg,var(--sage),var(--sage-dark));
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;flex-shrink:0;
+  }
+  h1{
+    font-family:'Cairo',sans-serif;
+    font-size:22px;
+    font-weight:800;
+    margin:0;
+    color:var(--sage-dark);
+  }
+  .subtitle{font-size:13px;color:#7a8478;margin-top:2px;}
+
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(60,80,60,0.04);
+  }
+
+  .settings-row{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:1;
+    min-width:180px;
+  }
+  .field label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--sage-dark);
+  }
+  .field input, .field select{
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:15px;
+    font-family:inherit;
+    background:var(--cream);
+    color:var(--ink);
+    transition:border-color .15s;
+  }
+  .field input:focus, .field select:focus{
+    outline:none;
+    border-color:var(--sage);
+    background:var(--white);
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:6px;
+  }
+  thead th{
+    text-align:right;
+    font-size:13px;
+    color:var(--sage-dark);
+    font-weight:700;
+    padding:10px 12px;
+    border-bottom:2px solid var(--sage-light);
+  }
+  tbody td{
+    padding:8px 12px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:#f7faf6;}
+  .name-input{
+    width:100%;
+    border:none;
+    background:transparent;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+    padding:6px 4px;
+    border-radius:8px;
+  }
+  .name-input:focus{outline:none;background:var(--sage-light);}
+  .sessions-input{
+    width:90px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:7px 10px;
+    font-family:inherit;
+    font-size:15px;
+    text-align:center;
+    background:var(--cream);
+  }
+  .sessions-input:focus{outline:none;border-color:var(--sage);background:var(--white);}
+  .total-cell{
+    font-weight:800;
+    color:var(--sage-dark);
+    font-size:15px;
+  }
+  .row-remove{
+    background:none;
+    border:none;
+    color:#b7bdb3;
+    font-size:18px;
+    cursor:pointer;
+    padding:4px 8px;
+    border-radius:8px;
+    transition:.15s;
+  }
+  .row-remove:hover{color:var(--danger);background:#fbe9e7;}
+
+  .add-row-btn{
+    margin-top:14px;
+    background:var(--sage-light);
+    color:var(--sage-dark);
+    border:1.5px dashed var(--sage);
+    border-radius:12px;
+    padding:10px 16px;
+    font-family:inherit;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    width:100%;
+    transition:.15s;
+  }
+  .add-row-btn:hover{background:var(--sage);color:var(--white);}
+
+  .summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--sage-dark);
+    color:var(--white);
+    border-radius:16px;
+    padding:20px 24px;
+    margin-top:4px;
+  }
+  .summary .label{font-size:14px;opacity:.85;}
+  .summary .value{font-size:28px;font-weight:800;font-family:'Cairo',sans-serif;}
+
+  .actions{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    border:none;
+    border-radius:12px;
+    padding:12px 20px;
+    font-family:inherit;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    transition:.15s;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn-primary{background:var(--peach);color:#fff;}
+  .btn-primary:hover{background:#d97e46;}
+  .btn-secondary{background:var(--white);color:var(--sage-dark);border:1.5px solid var(--sage);}
+  .btn-secondary:hover{background:var(--sage-light);}
+  .btn-ghost{background:transparent;color:#8a9086;text-decoration:underline;}
+
+  .status-msg{
+    font-size:13px;
+    color:var(--sage-dark);
+    margin-top:10px;
+    min-height:18px;
+  }
+
+  @media print{
+    body{background:#fff;padding:0;}
+    .actions, .row-remove, .add-row-btn, .status-msg{display:none !important;}
+    .card{box-shadow:none;border:1px solid #ccc;}
+    .sessions-input, .name-input{border:none;}
+  }
+
+  @media (max-width:560px){
+    .settings-row{flex-direction:column;}
+    thead th:nth-child(1){display:none;}
+    .summary{flex-direction:column;align-items:flex-start;gap:6px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">🧸</div>
+      <div>
+        <h1>حساب مستحقات المعلمات</h1>
+        <div class="subtitle">أدخلي عدد الحصص فقط، والباقي يُحسب تلقائياً</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="settings-row">
+      <div class="field">
+        <label for="month">الشهر</label>
+        <select id="month"></select>
+      </div>
+      <div class="field">
+        <label for="rate">سعر الحصة الواحدة (جنيه)</label>
+        <input type="number" id="rate" min="0" step="1" value="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px;"></th>
+          <th>اسم المعلمة</th>
+          <th style="width:110px;">عدد الحصص</th>
+          <th style="width:130px;">الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button class="add-row-btn" id="addRowBtn">+ إضافة معلمة</button>
+  </div>
+
+  <div class="summary">
+    <span class="label">إجمالي المستحقات لهذا الشهر</span>
+    <span class="value" id="grandTotal">0 جنيه</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="saveBtn">💾 حفظ بيانات هذا الشهر</button>
+    <button class="btn btn-secondary" id="printBtn">🖨️ طباعة / تصدير PDF</button>
+    <button class="btn btn-ghost" id="resetBtn">إعادة الحصص للصفر</button>
+  </div>
+  <div class="status-msg" id="statusMsg"></div>
+
+</div>
+
+<script>
+const monthNames = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const monthSelect = document.getElementById('month');
+const now = new Date();
+for(let y = now.getFullYear()-1; y <= now.getFullYear()+1; y++){
+  monthNames.forEach((m, idx)=>{
+    const opt = document.createElement('option');
+    opt.value = `${y}-${String(idx+1).padStart(2,'0')}`;
+    opt.textContent = `${m} ${y}`;
+    if(y===now.getFullYear() && idx===now.getMonth()) opt.selected = true;
+    monthSelect.appendChild(opt);
+  });
+}
+
+const rowsBody = document.getElementById('rows');
+const rateInput = document.getElementById('rate');
+const grandTotalEl = document.getElementById('grandTotal');
+const statusMsg = document.getElementById('statusMsg');
+
+const DEFAULT_TEACHERS = ["أ. سارة", "أ. مريم", "أ. نور", "أ. هبة"];
+
+function makeRow(name = "", sessions = 0){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><button class="row-remove" title="حذف المعلمة">✕</button></td>
+    <td><input class="name-input" type="text" placeholder="اسم المعلمة" value="${escapeHtml(name)}"></td>
+    <td><input class="sessions-input" type="number" min="0" step="1" value="${sessions}"></td>
+    <td class="total-cell">0 جنيه</td>
+  `;
+  tr.querySelector('.row-remove').addEventListener('click', ()=>{ tr.remove(); recalc(); });
+  tr.querySelector('.sessions-input').addEventListener('input', recalc);
+  tr.querySelector('.name-input').addEventListener('input', recalc);
+  rowsBody.appendChild(tr);
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function recalc(){
+  const rate = parseFloat(rateInput.value) || 0;
+  let grand = 0;
+  rowsBody.querySelectorAll('tr').forEach(tr=>{
+    const sessions = parseFloat(tr.querySelector('.sessions-input').value) || 0;
+    const total = sessions * rate;
+    grand += total;
+    tr.querySelector('.total-cell').textContent = `${total.toLocaleString('ar-EG')} جنيه`;
+  });
+  grandTotalEl.textContent = `${grand.toLocaleString('ar-EG')} جنيه`;
+}
+
+rateInput.addEventListener('input', recalc);
+
+document.getElementById('addRowBtn').addEventListener('click', ()=>{
+  makeRow();
+  recalc();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  rowsBody.querySelectorAll('.sessions-input').forEach(inp => inp.value = 0);
+  recalc();
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+function getStateKey(){
+  return `nursery-payroll:${monthSelect.value}`;
+}
+
+function collectState(){
+  const teachers = [];
+  rowsBody.querySelectorAll('tr').forEach(tr=>{
+    teachers.push({
+      name: tr.querySelector('.name-input').value,
+      sessions: parseFloat(tr.querySelector('.sessions-input').value) || 0
+    });
+  });
+  return { rate: parseFloat(rateInput.value) || 0, teachers };
+}
+
+function applyState(state){
+  rowsBody.innerHTML = '';
+  rateInput.value = state.rate ?? 0;
+  (state.teachers || []).forEach(t => makeRow(t.name, t.sessions));
+  if((state.teachers || []).length === 0){
+    DEFAULT_TEACHERS.forEach(n => makeRow(n, 0));
+  }
+  recalc();
+}
+
+async function loadTeacherRoster(){
+  // يحاول استرجاع آخر قائمة أسماء تم حفظها (بغض النظر عن الشهر) كقالب أساسي
+  try{
+    const res = await window.storage.get('nursery-payroll:roster', false);
+    if(res && res.value) return JSON.parse(res.value);
+  }catch(e){ /* لا توجد قائمة محفوظة بعد */ }
+  return null;
+}
+
+async function saveTeacherRoster(teachers){
+  try{
+    await window.storage.set('nursery-payroll:roster', JSON.stringify(teachers), false);
+  }catch(e){ console.error('roster save failed', e); }
+}
+
+async function loadMonth(){
+  statusMsg.textContent = 'جارِ التحميل...';
+  try{
+    const res = await window.storage.get(getStateKey(), false);
+    if(res && res.value){
+      applyState(JSON.parse(res.value));
+      statusMsg.textContent = 'تم تحميل بيانات هذا الشهر المحفوظة مسبقاً.';
+      return;
+    }
+  }catch(e){ /* لا توجد بيانات محفوظة لهذا الشهر */ }
+
+  // لا توجد بيانات لهذا الشهر: استخدمي آخر قائمة أسماء معروفة مع تصفير الحصص
+  const roster = await loadTeacherRoster();
+  if(roster && roster.length){
+    applyState({ rate: parseFloat(rateInput.value) || 0, teachers: roster.map(n => ({name:n, sessions:0})) });
+    statusMsg.textContent = 'شهر جديد: تم إحضار أسماء المعلمات وتصفير عدد الحصص.';
+  }else{
+    applyState({ rate:0, teachers: [] });
+    statusMsg.textContent = '';
+  }
+}
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const state = collectState();
+  statusMsg.textContent = 'جارِ الحفظ...';
+  try{
+    await window.storage.set(getStateKey(), JSON.stringify(state), false);
+    await saveTeacherRoster(state.teachers.map(t=>t.name).filter(Boolean));
+    statusMsg.textContent = `✔ تم حفظ بيانات ${monthSelect.options[monthSelect.selectedIndex].text} بنجاح.`;
+  }catch(e){
+    statusMsg.textContent = 'حدث خطأ أثناء الحفظ، حاولي مرة أخرى.';
+  }
+});
+
+monthSelect.addEventListener('change', loadMonth);
+
+// بداية التشغيل
+loadMonth();
+</script>
+</body>
+</html>
